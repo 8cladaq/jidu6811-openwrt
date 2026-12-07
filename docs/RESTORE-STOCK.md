@@ -17,6 +17,8 @@ installed OpenWrt
                  └─ stock Jio
 ```
 
+![JIDU6811 UBI and recovery layout](images/recovery-layout.png)
+
 > **Warning**
 > The first `mtd` write erases the recovery volume itself. The running
 > recovery system stays in RAM and can finish the restore, but if power is

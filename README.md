@@ -38,6 +38,15 @@ fw_setenv rootfs_data_max 0x4000000
 sysupgrade -n openwrt-...-squashfs-sysupgrade.bin
 ```
 
+## Recovery layout
+
+![JIDU6811 UBI and recovery layout](docs/images/recovery-layout.png)
+
+The recovery volume is not a second firmware slot. It is an OpenWrt
+initramfs kernel inside the same 225 MiB UBI, and it runs entirely from RAM.
+Normal OpenWrt boots from the `kernel` volume; `restore-stock` changes the
+boot command to the `recovery` volume only when you want to write stock back.
+
 ## Repository layout
 
 ```
