@@ -1,0 +1,88 @@
+#!/bin/sh
+# Reboot installed OpenWrt into the built-in RAM recovery system.
+# Run this on installed OpenWrt, not in the recovery system.
+
+set -e
+
+if ! grep -q 'root=/dev/ubiblock' /proc/cmdline 2>/dev/null; then
+    echo "ERROR: run this from installed OpenWrt, not from the recovery system"
+    exit 1
+fi
+
+# fw_setenv must talk to the APPSBLENV partition. Write the config explicitly
+# instead of trusting whatever /etc/fw_env.config the image shipped with.
+ENV_MTD=$(grep '"0:APPSBLENV"' /proc/mtd | cut -d: -f1)
+[ -n "$ENV_MTD" ] || {
+    echo "ERROR: cannot find the 0:APPSBLENV partition in /proc/mtd"
+    exit 1
+}
+echo "/dev/$ENV_MTD 0x0 0x40000 0x20000" > /etc/fw_env.config
+
+# /dev is a tmpfs on this image; make sure the UBI device node exists.
+if [ ! -e /dev/ubi0 ]; then
+    DEVID=$(cat /sys/class/ubi/ubi0/dev 2>/dev/null) || {
+        echo "ERROR: /sys/class/ubi/ubi0/dev not found"
+        exit 1
+    }
+    mknod /dev/ubi0 c "${DEVID%%:*}" "${DEVID##*:}"
+fi
+
+if ! ubinfo /dev/ubi0 -N recovery >/dev/null 2>&1; then
+    echo "ERROR: recovery volume not found on /dev/ubi0"
+    echo "The built-in recovery was not installed; use UART/TFTP to restore stock."
+    exit 1
+fi
+
+EXPECT=$(awk '{print $1}' /etc/recovery.md5 2>/dev/null || true)
+[ -n "$EXPECT" ] || {
+    echo "ERROR: /etc/recovery.md5 not found"
+    echo "Run setup-recovery.sh before using this tool."
+    exit 1
+}
+
+VOL=$(ubinfo /dev/ubi0 -N recovery | awk '/Volume ID:/ {print $3}')
+[ -n "$VOL" ] || {
+    echo "ERROR: cannot determine recovery volume ID"
+    exit 1
+}
+
+if [ ! -e /dev/ubi0_$VOL ]; then
+    DEVID=$(cat /sys/class/ubi/ubi0_$VOL/dev 2>/dev/null) || {
+        echo "ERROR: cannot find the device number for the recovery volume"
+        exit 1
+    }
+    mknod /dev/ubi0_$VOL c "${DEVID%%:*}" "${DEVID##*:}"
+fi
+
+GOT=$(md5sum /dev/ubi0_$VOL | cut -d' ' -f1)
+[ "$GOT" = "$EXPECT" ] || {
+    echo "ERROR: recovery volume MD5 mismatch: got $GOT, expected $EXPECT"
+    echo "Re-run setup-recovery.sh before trying to restore."
+    exit 1
+}
+
+# Save the normal OpenWrt boot settings once. If they are already saved, keep
+# them: a second run after cancelling must not overwrite them with the recovery
+# boot command.
+if ! fw_printenv -n openwrt_bootcmd >/dev/null 2>&1 || \
+   ! fw_printenv -n openwrt_bootargs >/dev/null 2>&1; then
+    CUR_BOOTCMD=$(fw_printenv -n bootcmd 2>/dev/null || true)
+    CUR_BOOTARGS=$(fw_printenv -n bootargs 2>/dev/null || true)
+    case "$CUR_BOOTCMD" in
+        *recovery*)
+            echo "ERROR: bootcmd already points at recovery but openwrt_bootcmd is missing"
+            echo "Restore the normal boot command manually before using this tool."
+            exit 1
+            ;;
+    esac
+    [ -n "$CUR_BOOTCMD" ] && fw_setenv openwrt_bootcmd "$CUR_BOOTCMD"
+    [ -n "$CUR_BOOTARGS" ] && fw_setenv openwrt_bootargs "$CUR_BOOTARGS"
+fi
+
+fw_setenv bootargs 'console=ttyMSM0,115200n8 cnss2.bdf_pci1=0xb7 cnss2.bdf_integrated=0x30'
+fw_setenv bootcmd 'ubi detach; ubi part ubi && ubi read 0x46000000 recovery && bootm 0x46000000'
+sync
+
+echo "Recovery volume verified. Rebooting into the RAM recovery system ..."
+sleep 3
+reboot

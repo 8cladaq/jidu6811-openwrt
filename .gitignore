@@ -1,0 +1,28 @@
+# Firmware and device images
+*.bin
+*.ubi
+*.itb
+*.img
+*.tar.gz
+*.zip
+
+# Build/restore artifacts
+stock.img.md5
+recovery.itb.md5
+backup/
+
+# Secrets and device-specific data
+credentials.txt
+*credentials*
+uboot_env.txt
+factory_env.txt
+partitions.txt
+.env
+*.pem
+*.key
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.log
+__pycache__/
