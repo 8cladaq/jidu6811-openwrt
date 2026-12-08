@@ -104,10 +104,17 @@ function Invoke-RouterSsh {
         '-o', "ConnectTimeout=$Timeout",
         '-o', 'StrictHostKeyChecking=no',
         '-o', 'UserKnownHostsFile=NUL',
-        '-o', 'LogLevel=ERROR',
-        "root@$RouterIp",
-        $Command
+        '-o', 'LogLevel=ERROR'
     )
+    if ($env:IDU_SSH_KEY) {
+        $sshArgs += @('-i', $env:IDU_SSH_KEY, '-o', 'IdentitiesOnly=yes')
+    } else {
+        $defaultKey = Join-Path $HOME '.ssh\idu_rsa'
+        if (Test-Path -LiteralPath $defaultKey) {
+            $sshArgs += @('-i', $defaultKey, '-o', 'IdentitiesOnly=yes')
+        }
+    }
+    $sshArgs += @("root@$RouterIp", $Command)
     $old = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     try {

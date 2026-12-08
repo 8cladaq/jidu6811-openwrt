@@ -75,14 +75,20 @@ echo "  flash OK ($EXPECT)"
 echo ""
 
 echo "Step 4/4: restoring the stock U-Boot environment ..."
+# Some fw_setenv builds (including this router) do not support -u. Deleting a
+# variable is done by passing only its name, so try -u first and fall back.
+del_env() {
+    fw_setenv -u "$1" 2>/dev/null || fw_setenv "$1" 2>/dev/null || true
+}
+
 fw_setenv bootcmd bootipq || fail "could not set bootcmd"
 fw_setenv bootargs "$STOCK_BOOTARGS" || fail "could not set bootargs"
-fw_setenv -u mtdids 2>/dev/null || true
-fw_setenv -u mtdparts 2>/dev/null || true
-fw_setenv -u rootfs_data_max 2>/dev/null || true
-fw_setenv -u openwrt_bootcmd 2>/dev/null || true
-fw_setenv -u openwrt_bootargs 2>/dev/null || true
-fw_setenv -u recovery 2>/dev/null || true
+del_env mtdids
+del_env mtdparts
+del_env rootfs_data_max
+del_env openwrt_bootcmd
+del_env openwrt_bootargs
+del_env recovery
 sync
 
 echo ""

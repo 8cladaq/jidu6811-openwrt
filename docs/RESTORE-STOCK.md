@@ -102,9 +102,12 @@ image from your factory UBI; see [`INSTALL.md`](INSTALL.md).
 3. Type **`RESTORE`** when asked.
 4. Wait. The script:
    - builds and verifies `stock.img` if needed;
+   - finds installed OpenWrt at `192.168.31.1` (or a default install at
+     `192.168.1.1`), or an already-running recovery system at `192.168.1.1`;
    - starts an HTTP server on port 8000;
    - tells the router to reboot into recovery;
    - waits for recovery SSH;
+   - waits for the PC to move to a `192.168.1.x` address;
    - downloads and writes `stock.img`;
    - verifies the flash by MD5;
    - resets the U-Boot environment;
@@ -135,8 +138,11 @@ same directory. Note the laptop IP, for example `192.168.1.123:8000`.
 
 ### 4.2 Enter recovery from installed OpenWrt
 
+Use the installed OpenWrt LAN address. This unit uses `192.168.31.1`; a
+default install may still be at `192.168.1.1`.
+
 ```sh
-ssh root@192.168.1.1 restore-stock
+ssh root@192.168.31.1 restore-stock
 ```
 
 `restore-stock` verifies the recovery volume, saves the normal OpenWrt boot
@@ -174,7 +180,9 @@ do **not** power off; fix the problem and run it again.
    - `bootcmd=bootipq`
    - stock `bootargs`
    - removes `mtdids`, `mtdparts`, `rootfs_data_max`,
-     `openwrt_bootcmd`, `openwrt_bootargs`, and `recovery`
+     `openwrt_bootcmd`, `openwrt_bootargs`, and `recovery`. Some `fw_setenv`
+     builds have no `-u`; the script falls back to `fw_setenv NAME`, which is
+     how this build deletes a variable
 7. Reboots.
 
 ## 6. Cancel a recovery boot
@@ -195,8 +203,10 @@ after the initial install to prove the cancel path works.
 This is the recommended test after creating the recovery volume:
 
 ```sh
-ssh root@192.168.1.1 restore-stock
+ssh root@192.168.31.1 restore-stock
 ```
+
+Use the router's installed LAN address if it is not `192.168.31.1`.
 
 Confirm:
 
