@@ -2,8 +2,8 @@
 
 The permanent install replaces the stock Jio slots with one 225 MiB UBI.
 Stock can only be written back from a system that is **not running from that
-UBI**. This repository solves that with a 20 MiB `recovery` UBI volume that
-holds an OpenWrt initramfs. The recovery system runs from RAM, so it can
+UBI**. This repository solves that with a `recovery` UBI volume (156
+eraseblocks, 18.9 MiB) that holds an OpenWrt initramfs. The recovery system runs from RAM, so it can
 erase and rewrite the UBI that contains it.
 
 The flow is:

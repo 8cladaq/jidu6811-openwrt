@@ -13,7 +13,7 @@ runtime configuration.
 | `mtdparts` | stock dual-slot layout | `nand0:0xe100000@0x1700000(ubi)` |
 | Root filesystem | Jio vendor rootfs | OpenWrt squashfs in UBI |
 | Writable data | Jio `rootfs_data` | OpenWrt `rootfs_data`, max 64 MiB |
-| Recovery | Jio recovery slot | 20 MiB `recovery` UBI volume with an OpenWrt initramfs |
+| Recovery | Jio recovery slot | `recovery` UBI volume with an OpenWrt initramfs (156 eraseblocks) |
 | Stock restore | Jio service tool | `restore-stock` + `restore.sh` + a locally built `stock.img` |
 
 The merged UBI is 225 MiB:
@@ -25,8 +25,8 @@ The merged UBI is 225 MiB:
 ```
 
 The permanent install sets `rootfs_data_max=0x4000000` before `sysupgrade
--n`. That reserves 64 MiB for the overlay and leaves room for the 20 MiB
-recovery volume in the remaining UBI space.
+-n`. That reserves 64 MiB for the overlay and leaves room for the recovery
+volume in the remaining UBI space.
 
 ## Files added to OpenWrt
 

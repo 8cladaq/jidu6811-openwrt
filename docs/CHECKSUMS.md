@@ -30,7 +30,7 @@ Get-FileHash -Algorithm SHA256 `
 
 ## Recovery image
 
-The 20 MiB recovery volume uses the kernel volume extracted from the
+The recovery volume (156 eraseblocks, 18.9 MiB) uses the kernel volume extracted from the
 **factory UBI**, not the sysupgrade image and not the UART `uImage.itb`.
 
 | Property | Value |

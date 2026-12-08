@@ -66,8 +66,8 @@ segments = [
     ("kernel", "~4.9 MiB", 220, BLUE),
     ("rootfs", "squashfs ~11.5 MiB", 270, GREEN),
     ("rootfs_data", "overlay · 64 MiB max", 380, ORANGE),
-    ("recovery", "initramfs · 20 MiB", 310, RED),
-    ("free", "~124 MiB", bar_w - 220 - 270 - 380 - 310, GRAY),
+    ("recovery", "initramfs · 19 MiB", 310, RED),
+    ("free", "~113 MiB", bar_w - 220 - 270 - 380 - 310, GRAY),
 ]
 gap = 6
 x = bar_x
@@ -132,7 +132,7 @@ y = right[1] + 92
 flow_box(rx, y, rw, 64, "SSH: restore-stock", "checks recovery volume, saves normal boot env", RED, mono=True)
 arrow(rx + rw / 2, y + 64, rx + rw / 2, y + 90, RED)
 y += 90
-flow_box(rx, y, rw, 64, "bootcmd → recovery volume", "reboot into the 20 MiB initramfs", RED, mono=True)
+flow_box(rx, y, rw, 64, "bootcmd → recovery volume", "reboot into the 19 MiB initramfs", RED, mono=True)
 arrow(rx + rw / 2, y + 64, rx + rw / 2, y + 90, RED)
 y += 90
 flow_box(rx, y, rw, 64, "RAM initramfs", "recovery system, 192.168.1.1", RED)

@@ -23,15 +23,15 @@ the notes needed to reproduce both.
 | Area | Stock Jio | This repository |
 |---|---|---|
 | Boot layout | Jio dual-slot `rootfs` / `rootfs_1` | One 225 MiB UBI with `kernel`, `rootfs`, `rootfs_data` |
-| Recovery | Jio recovery slot | 20 MiB `recovery` UBI volume holding an OpenWrt initramfs |
+| Recovery | Jio recovery slot | `recovery` UBI volume (156 eraseblocks, 18.9 MiB) holding an OpenWrt initramfs |
 | Stock restore | Jio service tool | `restore-stock` → recovery → write a locally built `stock.img` |
 | WAN | Jio vendor `464xlat` | VLAN 1015 + cloned MAC + DHCPv6 + userspace `tayga` CLAT |
 | IPv4 | NAT64/464XLAT | `tayga` against Jio's `64:ff9b::/96` NAT64 prefix |
 | Wi-Fi | Jio vendor driver | OpenWrt driver; SSID/password are yours to configure |
 | Management | Jio WebUI/OTA | OpenWrt SSH/LuCI; updates are manual |
 
-The permanent install reserves 64 MiB for `rootfs_data` so the 20 MiB
-recovery volume still fits in the merged UBI:
+The permanent install reserves 64 MiB for `rootfs_data` so the recovery volume
+still fits in the merged UBI:
 
 ```sh
 fw_setenv rootfs_data_max 0x4000000
@@ -62,7 +62,7 @@ restore/
   serve-stock.ps1     HTTP server for manual restore
   restore.sh          runs in the RAM recovery, writes and verifies stock
   restore-stock       runs on installed OpenWrt, boots the recovery volume
-  setup-recovery.sh   creates the 20 MiB recovery volume
+  setup-recovery.sh   creates the exact-size recovery volume
 wan/
   ram-test-tayga.sh   one-shot RAM test for Jio WAN + CLAT
   install-tayga-clat.sh  persistent tayga/firewall/hotplug setup

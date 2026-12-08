@@ -124,7 +124,7 @@ See [`JIO-WAN.md`](JIO-WAN.md) for the two known gotchas.
 On the RAM initramfs (use SSH, not LuCI's “Flash image…” page):
 
 ```sh
-# 64 MiB rootfs_data, leaving room for the 20 MiB recovery volume
+# 64 MiB rootfs_data, leaving room for the ~19 MiB recovery volume
 fw_setenv rootfs_data_max 0x4000000
 
 # copy the sysupgrade image first
@@ -140,7 +140,7 @@ sysupgrade -n /tmp/sysupgrade.bin
 ├── kernel
 ├── rootfs (squashfs)
 ├── rootfs_data (64 MiB max)
-└── free space (used later for the 20 MiB recovery volume)
+└── free space (used later for the ~19 MiB recovery volume)
 ```
 
 The router reboots into installed OpenWrt at `192.168.1.1`. Confirm:
@@ -188,9 +188,14 @@ The script:
 
 - refuses to run outside installed OpenWrt;
 - writes the correct `/etc/fw_env.config`;
-- creates a 20 MiB UBI volume named `recovery`;
+- creates a UBI volume named `recovery`, sized exactly to the image
+  (156 eraseblocks, 19,808,256 bytes);
 - writes `recovery.itb` and reads it back;
 - stores the verified MD5 in `/etc/recovery.md5`.
+
+The volume size must equal the image size. A larger volume reads back with
+`0xFF` padding, which breaks the MD5 check and makes U-Boot copy padding
+bytes into RAM.
 
 If you have the expected MD5, pass it explicitly:
 

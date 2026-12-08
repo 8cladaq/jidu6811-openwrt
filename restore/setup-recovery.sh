@@ -52,10 +52,33 @@ if [ ! -e /dev/ubi0 ]; then
     mknod /dev/ubi0 c "${DEVID%%:*}" "${DEVID##*:}"
 fi
 
+# Size the volume to the image exactly. A volume with spare eraseblocks reads
+# back with 0xFF padding, which breaks the whole-device MD5 check and makes
+# U-Boot copy those padding bytes into RAM.
+LEB=$(ubinfo /dev/ubi0 | awk '/Logical eraseblock size/ {print $4}')
+[ -n "$LEB" ] || {
+    echo "ERROR: cannot read the logical eraseblock size"
+    exit 1
+}
+IMG_SIZE=$(wc -c < /tmp/recovery.itb)
+LEBS=$(( (IMG_SIZE + LEB - 1) / LEB ))
+[ $(( LEBS * LEB )) -eq "$IMG_SIZE" ] || {
+    echo "ERROR: recovery.itb is not a whole number of eraseblocks"
+    echo "       ($IMG_SIZE bytes, $LEB bytes per eraseblock)"
+    exit 1
+}
+
 if ubinfo /dev/ubi0 -N recovery >/dev/null 2>&1; then
-    echo "recovery volume already exists; updating it"
+    CUR_LEBS=$(ubinfo /dev/ubi0 -N recovery | awk '/Size:/ {print $2}')
+    if [ "$CUR_LEBS" = "$LEBS" ]; then
+        echo "recovery volume already exists; updating it"
+    else
+        echo "recovery volume is $CUR_LEBS LEBs; recreating it as $LEBS LEBs"
+        ubirmvol /dev/ubi0 -N recovery
+        ubimkvol /dev/ubi0 -N recovery -S "$LEBS"
+    fi
 else
-    ubimkvol /dev/ubi0 -N recovery -s 20MiB
+    ubimkvol /dev/ubi0 -N recovery -S "$LEBS"
 fi
 
 VOL=$(ubinfo /dev/ubi0 -N recovery | awk '/Volume ID:/ {print $3}')
